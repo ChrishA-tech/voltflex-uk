@@ -2,7 +2,7 @@
 
 [Open the interactive portfolio dashboard](https://chrisha-tech.github.io/replay/?project=voltflex-uk).
 
-This charging replay compares two policies with the same departure target and import cap. It includes conversion losses and a wear charge. Prices and forecast errors are simulated. The actor–critic and savings from the source project are outside this benchmark.
+This charging replay compares two policies with the same departure target and import cap. It includes conversion losses and a wear charge. Prices and forecast errors are simulated. The actor-critic and savings from the source project are outside this benchmark.
 
 ## Reproduce
 
@@ -43,7 +43,7 @@ python replay/replay.py --input archive.csv --source "Archive name and holdout p
 
 The committed archive contains public half-hour Agile tariffs (VAT inclusive) for Eastern, London and North West England from 6 October to 2 November 2025. The replay uses the first eight hours of each UTC day. It assumes prices have been published when dispatch begins. The vehicle and sessions are simulated: 6 kWh target, 2 kWh delivered per half-hour cap, 88% efficiency and £0.035/kWh wear charge.
 
-Across 84 region-days, the optimiser averaged **£0.923** per session versus **£1.024** for immediate charging (9.9% lower). There were zero candidate losses against this baseline. This is expected for a cost-minimising schedule with the same fixed constraints and a known price schedule. The synthetic benchmark separately exercises imperfect forecasts and degraded feeds. The result does not measure realised household savings or compare with the repository's actor–critic.
+Across 84 region-days, the optimiser averaged **£0.923** per session versus **£1.024** for immediate charging (9.9% lower). There were zero candidate losses against this baseline. This is expected for a cost-minimising schedule with the same fixed constraints and a known price schedule. The synthetic benchmark separately exercises imperfect forecasts and degraded feeds. The result does not measure realised household savings or compare with the repository's actor-critic.
 
 ```sh
 python replay/tariff_archive.py --output /tmp/observed-tariff.json
@@ -62,7 +62,7 @@ The [42-session holdout](price-information-results.json) compares immediate char
 | Rolling optimisation, trailing 14-day price forecast | £0.730 |
 | Optimisation, published tariff | £0.650 |
 
-The historical-price forecast beat immediate charging on 12 sessions and lost on six. Its largest cost disadvantage was about £0.104. Sessions are simulated and the replay does not test the actor–critic policy.
+The historical-price forecast beat immediate charging on 12 sessions and lost on six. Its largest cost disadvantage was about £0.104. Sessions are simulated and the replay does not test the actor-critic policy.
 
 ```sh
 python replay/price_information_backtest.py --output /tmp/price-information-results.json

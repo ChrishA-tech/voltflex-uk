@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v4
@@ -32,16 +32,32 @@ jobs:
       - name: Run pytest suite
         run: uv run pytest -v
 
+  simulation:
+    name: Multi-agent simulation on live grid data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install numpy scipy pytest
+      - run: pytest -q tests/test_charging_market.py
+      - run: python -m src.agents.charging_market --out charging-market.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: charging-market
+          path: charging-market.json
+
   deliver:
     name: Package checked source
-    needs: [lint-and-test]
+    needs: [lint-and-test, simulation]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Archive the exact revision and record its checksum
@@ -51,7 +67,7 @@ jobs:
           cd "$RUNNER_TEMP/release"
           sha256sum voltflex-uk.tar.gz > SHA256SUMS
           sha256sum --check SHA256SUMS
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: voltflex-uk-${{ github.sha }}
           path: ${{ runner.temp }}/release/

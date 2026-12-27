@@ -15,6 +15,7 @@ dependencies = [
     "pandera>=0.20.0",
     "duckdb>=1.1.0",
     "scikit-learn>=1.5.0",
+    "scipy>=1.13.0",
     "lightgbm>=4.5.0",
     "mapie>=0.9.0",
     "torch>=2.3.0",

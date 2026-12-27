@@ -71,12 +71,14 @@ def parse_nights(payload: dict) -> tuple[list[Night], int]:
     by_time = {row["from"]: row["intensity"] for row in payload.get("data", [])}
     if not by_time:
         raise GridDataError("the carbon intensity feed is empty")
+    times = [datetime.strptime(k, "%Y-%m-%dT%H:%MZ") for k in by_time]
+    noon = min(times).replace(hour=12, minute=0)
     nights, dropped = [], 0
-    for key in sorted(k for k in by_time if k.endswith("T12:00Z")):
-        noon = datetime.strptime(key, "%Y-%m-%dT%H:%MZ")
+    while noon + timedelta(days=1) <= max(times) + timedelta(minutes=30):
         rows = [by_time.get((noon + timedelta(minutes=30 * s)).strftime("%Y-%m-%dT%H:%MZ")) for s in range(SLOTS)]
         if any(r is None or r.get("forecast") is None or r.get("actual") is None for r in rows):
             dropped += 1
+            noon += timedelta(days=1)
             continue
         nights.append(
             Night(
@@ -85,6 +87,7 @@ def parse_nights(payload: dict) -> tuple[list[Night], int]:
                 np.array([r["actual"] for r in rows], dtype=float),
             )
         )
+        noon += timedelta(days=1)
     return nights, dropped
 
 
@@ -149,7 +152,10 @@ def coordinated(
 
 
 def central_optimum(cars: list[Car], signal: np.ndarray) -> np.ndarray:
-    """The best plan a controller could make if it knew every car's private needs (linear programme)."""
+    """The lowest-carbon plan on the forecast, if one controller knew every car's private needs.
+
+    A linear programme. It is optimal for the forecast only, so measured carbon can land either side of it.
+    """
     n = len(cars)
     size = n * SLOTS
     rows = np.repeat(np.arange(n), SLOTS)
@@ -176,6 +182,7 @@ def measure(plans: np.ndarray, cars: list[Car], night: Night) -> dict[str, float
     load = plans.sum(axis=0)
     needed = sum(c.need_kwh for c in cars)
     return {
+        "planned_kg_co2": float(load @ night.forecast) / 1000,
         "kg_co2": float(load @ night.actual) / 1000,
         "g_co2_per_kwh": float(load @ night.actual / load.sum()),
         "peak_kw": float(load.max() * 2),
@@ -197,7 +204,7 @@ def simulate(nights: list[Night], seeds: range = range(5)) -> dict:
                 "charge on arrival": on_arrival(cars, night.forecast),
                 "selfish agents": selfish(cars, night.forecast),
                 "coordinated agents": joint,
-                "central optimum": central_optimum(cars, night.forecast),
+                "central planner": central_optimum(cars, night.forecast),
             }
             for share in (0.1, 0.3):
                 rng = np.random.default_rng([seed, number, 2])

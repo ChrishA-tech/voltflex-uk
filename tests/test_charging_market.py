@@ -68,6 +68,10 @@ def feed(slots, broken=()):
 def test_nights_with_gaps_are_dropped_and_counted():
     nights, dropped = m.parse_nights(feed(96, broken=[50]))
     assert [n.start for n in nights] == ["2026-01-01"] and dropped == 1
+    gap = feed(144)
+    del gap["data"][48:96]  # a whole night missing from the feed
+    nights, dropped = m.parse_nights(gap)
+    assert [n.start for n in nights] == ["2026-01-01", "2026-01-03"] and dropped == 1
     with pytest.raises(m.GridDataError):
         m.parse_nights({"data": []})
 

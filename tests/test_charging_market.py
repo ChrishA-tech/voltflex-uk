@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from src.agents import charging_market as m
+from src.agents import forecast_archive as archive
 
 
 @pytest.fixture(scope="module")
@@ -87,3 +88,30 @@ def test_fetch_gives_up_with_a_clear_error(monkeypatch):
     with pytest.raises(m.GridDataError, match="cannot read"):
         m.fetch_json("https://example.test", attempts=3, sleep=lambda s: None)
     assert len(calls) == 3
+
+
+def test_the_night_before_is_the_only_past_a_plan_sees():
+    nights, _ = m.parse_nights(feed(144))
+    assert nights[0].previous is None
+    assert (nights[1].previous == nights[0].actual).all()
+    changed = feed(144)
+    for row in changed["data"][48:96]:  # tonight's own values must not reach tonight's signal
+        row["intensity"] = {"forecast": 999, "actual": 999}
+    assert (m.parse_nights(changed)[0][1].previous == nights[0].actual).all()
+
+
+def test_a_saved_forecast_is_kept_and_a_late_one_is_ignored(tmp_path):
+    noon = m.datetime(2026, 1, 1, 11, 43, tzinfo=m.timezone.utc)
+    rows = [
+        {"from": (noon.replace(minute=30) + m.timedelta(minutes=30 * i)).strftime("%Y-%m-%dT%H:%MZ"),
+         "intensity": {"forecast": 100 + i}}
+        for i in range(96)
+    ]  # fmt: skip
+    path = archive.save(noon, tmp_path, lambda url: {"data": rows})
+    assert archive.save(noon, tmp_path, lambda url: {"data": []}) is None  # never replaced
+    signal = m.read_issued(tmp_path, "2026-01-01")
+    assert signal is not None and len(signal) == m.SLOTS and signal[0] == 101
+    path.write_text(path.read_text().replace("2026-01-01T11:43", "2026-01-01T19:00"))
+    assert m.read_issued(tmp_path, "2026-01-01") is None
+    with pytest.raises(m.GridDataError):
+        archive.save(noon, tmp_path / "new", lambda url: {"data": rows[:10]})

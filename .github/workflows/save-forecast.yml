@@ -1,0 +1,30 @@
+name: Save the published carbon forecast
+
+# The API overwrites old forecasts, so each day's forecast is saved before the evening it is tested on.
+on:
+  schedule:
+    - cron: "43 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: save-forecast
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install numpy scipy
+      - run: python -m src.agents.forecast_archive
+      - name: Commit the new file
+        run: |
+          git config user.name ChrishA-tech
+          git config user.email chrishpepfelixa@gmail.com
+          git add data/issued-forecasts
+          git diff --cached --quiet || (git commit -m "Save the carbon forecast for $(date -u +%F)" && git pull --rebase && git push)

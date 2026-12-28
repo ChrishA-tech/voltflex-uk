@@ -4,8 +4,15 @@ Each car is an agent with private needs (arrival, departure, energy). All agents
 electricity, but if each one simply picks the cleanest hours they all pick the same hours and overload
 the feeder. The simulation measures that and tests a simple way for the agents to coordinate.
 
-Carbon intensity is live, from the GB Carbon Intensity API. Agents plan on the published forecast and are
-scored on the measured value. The cars themselves are simulated.
+Carbon intensity is live, from the GB Carbon Intensity API, and plans are scored on the measured value. The
+cars themselves are simulated.
+
+What the agents may know matters. The API overwrites old forecasts with later revisions, so its stored forecast
+for a past night can contain information nobody had when the cars plugged in. Three planning signals are kept apart:
+
+    previous night   the measured curve of the night before, fully known at noon. This is the headline.
+    issued forecast  the forecast as published around noon, saved daily by forecast_archive.py since 28 Dec 2026.
+    stored forecast  the API's last revision. Not available in advance, so it is only an upper reference.
 
     python -m src.agents.charging_market --out charging-market.json
 """
@@ -17,7 +24,7 @@ import json
 import time
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -26,6 +33,8 @@ from scipy.optimize import linprog
 from scipy.sparse import coo_matrix, vstack
 
 API = "https://api.carbonintensity.org.uk/intensity"
+ARCHIVE = Path(__file__).resolve().parents[2] / "data" / "issued-forecasts"
+DAYS = 42
 SLOTS = 48  # half-hours in a night, which runs from noon to noon
 CHARGER_KW = 7.4
 CARS = 200
@@ -41,8 +50,10 @@ class GridDataError(RuntimeError):
 @dataclass(frozen=True)
 class Night:
     start: str
-    forecast: np.ndarray  # gCO2 per kWh, one value per half-hour
+    forecast: np.ndarray  # gCO2 per kWh, one value per half-hour; the API's last revision
     actual: np.ndarray
+    previous: np.ndarray | None = None  # measured the night before
+    issued: np.ndarray | None = None  # forecast saved around noon, before the night began
 
 
 @dataclass(frozen=True)
@@ -88,7 +99,30 @@ def parse_nights(payload: dict) -> tuple[list[Night], int]:
             )
         )
         noon += timedelta(days=1)
-    return nights, dropped
+    return with_known_signals(nights), dropped
+
+
+def with_known_signals(nights: list[Night], archive: Path = ARCHIVE) -> list[Night]:
+    """Attach what was knowable at noon: the night before, if complete, and the saved forecast, if there is one."""
+    measured = {n.start: n.actual for n in nights}
+    out = []
+    for n in nights:
+        day_before = (datetime.fromisoformat(n.start) - timedelta(days=1)).date().isoformat()
+        out.append(replace(n, previous=measured.get(day_before), issued=read_issued(archive, n.start)))
+    return out
+
+
+def read_issued(archive: Path, start: str) -> np.ndarray | None:
+    """The forecast saved before this night began, or None if it was not saved, came too late or has gaps."""
+    path = archive / f"{start}.json"
+    if not path.exists():
+        return None
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    noon = datetime.fromisoformat(start).replace(hour=12, tzinfo=timezone.utc)
+    if datetime.fromisoformat(saved["saved_at"]) > noon + timedelta(hours=2):  # the first car can arrive at 14:00
+        return None
+    values = [saved["forecast"].get((noon + timedelta(minutes=30 * s)).strftime("%Y-%m-%dT%H:%MZ")) for s in range(SLOTS)]
+    return None if any(v is None for v in values) else np.array(values, dtype=float)
 
 
 def make_cars(rng: np.random.Generator, n: int = CARS) -> list[Car]:
@@ -191,24 +225,37 @@ def measure(plans: np.ndarray, cars: list[Car], night: Night) -> dict[str, float
     }
 
 
-def simulate(nights: list[Night], seeds: range = range(5)) -> dict:
-    """Run every strategy on every night with several random groups of cars."""
+def signal_of(night: Night, name: str) -> np.ndarray | None:
+    return {"previous night": night.previous, "issued forecast": night.issued, "stored forecast": night.forecast}[name]
+
+
+def night_interval(saved: np.ndarray, groups: int, samples: int = 10_000) -> list[float]:
+    """95% bootstrap interval over nights, because car groups on the same night share its weather."""
+    by_night = saved.reshape(-1, groups).mean(axis=1)
+    picks = np.random.default_rng(0).integers(len(by_night), size=(samples, len(by_night)))
+    return [round(float(x), 1) for x in np.percentile(by_night[picks].mean(axis=1), [2.5, 97.5])]
+
+
+def simulate(nights: list[Night], known: str = "stored forecast", seeds: range = range(5)) -> dict:
+    """Run every strategy on every night with several random groups of cars, planning on the named signal."""
     runs: dict[str, list[dict[str, float]]] = {}
     rounds = []
     for number, night in enumerate(nights):
+        signal = signal_of(night, known)
+        assert signal is not None, "choose nights that have this signal"
         for seed in seeds:
             cars = make_cars(np.random.default_rng([seed, number]))
-            joint, taken = coordinated(cars, night.forecast, np.random.default_rng([seed, number, 1]))
+            joint, taken = coordinated(cars, signal, np.random.default_rng([seed, number, 1]))
             rounds.append(taken)
             plans = {
-                "charge on arrival": on_arrival(cars, night.forecast),
-                "selfish agents": selfish(cars, night.forecast),
+                "charge on arrival": on_arrival(cars, signal),
+                "selfish agents": selfish(cars, signal),
                 "coordinated agents": joint,
-                "central planner": central_optimum(cars, night.forecast),
+                "central planner": central_optimum(cars, signal),
             }
             for share in (0.1, 0.3):
                 rng = np.random.default_rng([seed, number, 2])
-                plans[f"coordinated, {share:.0%} refuse"] = coordinated(cars, night.forecast, rng, ignore=share)[0]
+                plans[f"coordinated, {share:.0%} refuse"] = coordinated(cars, signal, rng, ignore=share)[0]
             for name, plan in plans.items():
                 runs.setdefault(name, []).append(measure(plan, cars, night))
     summary = {
@@ -218,31 +265,53 @@ def simulate(nights: list[Night], seeds: range = range(5)) -> dict:
     for name, rows in runs.items():
         saved = 100 * (1 - np.array([r["kg_co2"] for r in rows]) / base)
         summary[name]["co2_saved_percent"] = round(float(saved.mean()), 1)
+        summary[name]["co2_saved_95ci_over_nights"] = night_interval(saved, len(seeds))
         summary[name]["co2_saved_worst_run_percent"] = round(float(saved.min()), 1)
     return {"runs": len(base), "mean_rounds_to_settle": round(float(np.mean(rounds)), 1), "strategies": summary}
+
+
+def fetch_nights(days: int = DAYS) -> tuple[list[Night], int, list[str]]:
+    """The API answers at most 14 days at a time, so ask in 13-day pieces."""
+    end = datetime.now(timezone.utc).replace(hour=12, minute=0, second=0, microsecond=0) - timedelta(days=1)
+    start, rows, urls = end - timedelta(days=days), [], []
+    while start < end:
+        stop = min(start + timedelta(days=13), end)
+        urls.append(f"{API}/{start:%Y-%m-%dT%H:%MZ}/{stop:%Y-%m-%dT%H:%MZ}")
+        rows += fetch_json(urls[-1]).get("data", [])
+        start = stop
+    nights, dropped = parse_nights({"data": rows})
+    return nights, dropped, urls
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    end = datetime.now(timezone.utc).replace(hour=12, minute=0, second=0, microsecond=0) - timedelta(days=1)
-    url = f"{API}/{end - timedelta(days=13):%Y-%m-%dT%H:%MZ}/{end:%Y-%m-%dT%H:%MZ}"
-    nights, dropped = parse_nights(fetch_json(url))
-    if len(nights) < 5:
-        raise GridDataError(f"only {len(nights)} complete nights in the feed")
+    nights, dropped, urls = fetch_nights()
+    usable = [n for n in nights if n.previous is not None]
+    if len(usable) < 5:
+        raise GridDataError(f"only {len(usable)} usable nights in the feed")
+    issued = [n for n in usable if n.issued is not None]
+    signals = ["previous night", "stored forecast"] + (["issued forecast"] if len(issued) >= 5 else [])
     report = {
-        "source": url,
+        "sources": urls,
         "retrieved_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "nights": [n.start for n in nights],
-        "incomplete_nights_dropped": dropped,
-        "forecast_error_g_per_kwh": round(float(np.mean([np.abs(n.forecast - n.actual).mean() for n in nights])), 1),
+        "nights": [n.start for n in usable],
+        "nights_dropped": {"gaps in the feed": dropped, "night before missing": len(nights) - len(usable)},
+        "nights_with_an_issued_forecast": len(issued),
         "cars": CARS,
         "feeder_kw": FEEDER_KW,
-        **simulate(nights),
+        "headline_signal": "previous night",
+        "by_signal": {},
     }
+    for name in signals:
+        chosen = issued if name == "issued forecast" else usable
+        error = np.mean([np.abs(signal_of(n, name) - n.actual).mean() for n in chosen])
+        report["by_signal"][name] = {
+            "nights": len(chosen), "error_g_per_kwh": round(float(error), 1), **simulate(chosen, name)
+        }  # fmt: skip
     text = json.dumps(report, indent=2)
-    print(text)
+    print("REPORT " + json.dumps(report))
     if args.out:
         args.out.write_text(text + "\n", encoding="utf-8")
 

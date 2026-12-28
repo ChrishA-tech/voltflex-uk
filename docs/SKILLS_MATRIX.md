@@ -1,10 +1,10 @@
-# VoltFlex UK — 300-Skill Engineering & Production Capability Matrix
+# VoltFlex UK - 300-Skill Engineering & Production Capability Matrix
 
 Comprehensive mapping of **300** concrete technical capabilities across **Real-Time Grid Streaming**, **DNO Spatial Analytics**, **Conformal Time-Series Forecasting**, **PyTorch Actor-Critic RL Dispatch**, **Guardrailed LangGraph RAG**, and **MLOps** directly to `voltflex-uk` source files and symbols.
 
 ---
 
-## 1. Real-Time Grid Streaming (Skills 1–50)
+## 1. Real-Time Grid Streaming (Skills 1-50)
 
 | # | Capability | `voltflex-uk` File | Symbol / Function |
 |---:|---|---|---|
@@ -13,7 +13,7 @@ Comprehensive mapping of **300** concrete technical capabilities across **Real-T
 | 3 | Exponential-backoff HTTP retry on transient faults | `src/ingestion/live_grid_connectors.py` | `_fetch_json_with_retry` |
 | 4 | Configurable Agile product code override via env | `src/ingestion/live_grid_connectors.py` | `OCTOPUS_AGILE_PRODUCT` |
 | 5 | Graceful upstream degradation flagging (`LIVE_GRID_FEED_DEGRADED`) | `src/ingestion/live_grid_connectors.py` | `_build_degraded_offline_telemetry` |
-| 6 | NESO region ID (1–14) to UK DNO ID (10–23) mapping | `src/ingestion/live_grid_connectors.py` | `NESO_REGIONID_TO_DNO` |
+| 6 | NESO region ID (1-14) to UK DNO ID (10-23) mapping | `src/ingestion/live_grid_connectors.py` | `NESO_REGIONID_TO_DNO` |
 | 7 | NESO region shortname normalization & lookup | `src/ingestion/live_grid_connectors.py` | `_resolve_dno_id` |
 | 8 | Live wind/solar generation mix percentage parsing | `src/ingestion/live_grid_connectors.py` | `_calibrate_live_rows` |
 | 9 | VAT-inclusive Octopus Agile half-hour rate ingestion | `src/ingestion/live_grid_connectors.py` | `_calibrate_live_rows` |
@@ -21,14 +21,14 @@ Comprehensive mapping of **300** concrete technical capabilities across **Real-T
 | 11 | Injected `httpx.Client` dependency support for testing | `src/ingestion/live_grid_connectors.py` | `fetch_live_uk_grid_and_agile` |
 | 12 | Strict DNO region allowlist validation at connector entry | `src/ingestion/live_grid_connectors.py` | `fetch_live_uk_grid_and_agile` |
 | 13 | Pandera DataFrame physical-bound schema enforcement | `src/ingestion/grid_telemetry.py` | `GridTelemetrySchema` |
-| 14 | UK grid frequency physical range check (49.0–51.0 Hz) | `src/ingestion/grid_telemetry.py` | `GridTelemetrySchema` |
+| 14 | UK grid frequency physical range check (49.0-51.0 Hz) | `src/ingestion/grid_telemetry.py` | `GridTelemetrySchema` |
 | 15 | Non-negative wind generation contract check | `src/ingestion/grid_telemetry.py` | `GridTelemetrySchema` |
 | 16 | Non-negative solar generation contract check | `src/ingestion/grid_telemetry.py` | `GridTelemetrySchema` |
 | 17 | Strictly positive regional demand validation | `src/ingestion/grid_telemetry.py` | `GridTelemetrySchema` |
 | 18 | Non-negative substation transformer load validation | `src/ingestion/grid_telemetry.py` | `GridTelemetrySchema` |
-| 19 | Bounded carbon intensity range contract (0–900 gCO2/kWh) | `src/ingestion/grid_telemetry.py` | `GridTelemetrySchema` |
+| 19 | Bounded carbon intensity range contract (0-900 gCO2/kWh) | `src/ingestion/grid_telemetry.py` | `GridTelemetrySchema` |
 | 20 | Bounded Agile tariff range contract (-50 to +200 p/kWh) | `src/ingestion/grid_telemetry.py` | `GridTelemetrySchema` |
-| 21 | Bounded EV/battery SOC contract (0–100%) | `src/ingestion/grid_telemetry.py` | `GridTelemetrySchema` |
+| 21 | Bounded EV/battery SOC contract (0-100%) | `src/ingestion/grid_telemetry.py` | `GridTelemetrySchema` |
 | 22 | Canonical 14 UK DNO region ID membership check | `src/ingestion/grid_telemetry.py` | `VALID_DNO_REGION_IDS` |
 | 23 | Lazy Pandera multi-error row isolation | `src/ingestion/grid_telemetry.py` | `_validate_rows_with_pandera` |
 | 24 | Row-by-row coercion failure isolation fallback | `src/ingestion/grid_telemetry.py` | `_validate_rows_with_pandera` |
@@ -61,7 +61,7 @@ Comprehensive mapping of **300** concrete technical capabilities across **Real-T
 
 ---
 
-## 2. DNO Spatial Analytics (Skills 51–100)
+## 2. DNO Spatial Analytics (Skills 51-100)
 
 | # | Capability | `voltflex-uk` File | Symbol / Function |
 |---:|---|---|---|
@@ -79,7 +79,7 @@ Comprehensive mapping of **300** concrete technical capabilities across **Real-T
 | 62 | Surplus substation headroom classification (>= 50% headroom) | `src/analytics/curtailment_detector.py` | `detect_grid_regimes` |
 | 63 | Regional wind penetration ratio (`wind_mw / demand_mw`) | `src/analytics/curtailment_detector.py` | `detect_grid_regimes` |
 | 64 | Negative Octopus Agile plunge-pricing detection (`< 0 p/kWh`) | `src/analytics/curtailment_detector.py` | `detect_grid_regimes` |
-| 65 | Near-zero Agile plunge band detection (`0–3 p/kWh`) | `src/analytics/curtailment_detector.py` | `detect_grid_regimes` |
+| 65 | Near-zero Agile plunge band detection (`0-3 p/kWh`) | `src/analytics/curtailment_detector.py` | `detect_grid_regimes` |
 | 66 | Regional wind curtailment window detection (ratio + freq/price) | `src/analytics/curtailment_detector.py` | `detect_grid_regimes` |
 | 67 | Estimated curtailed wind power (MW) quantification | `src/analytics/curtailment_detector.py` | `detect_grid_regimes` |
 | 68 | Half-hourly curtailed wind energy (MWh) integration | `src/analytics/curtailment_detector.py` | `summarize_dno_headroom` |
@@ -118,7 +118,7 @@ Comprehensive mapping of **300** concrete technical capabilities across **Real-T
 
 ---
 
-## 3. Conformal Time-Series Forecasting (Skills 101–150)
+## 3. Conformal Time-Series Forecasting (Skills 101-150)
 
 | # | Capability | `voltflex-uk` File | Symbol / Function |
 |---:|---|---|---|
@@ -175,7 +175,7 @@ Comprehensive mapping of **300** concrete technical capabilities across **Real-T
 
 ---
 
-## 4. PyTorch Actor-Critic RL Dispatch (Skills 151–200)
+## 4. PyTorch Actor-Critic RL Dispatch (Skills 151-200)
 
 | # | Capability | `voltflex-uk` File | Symbol / Function |
 |---:|---|---|---|
@@ -232,7 +232,7 @@ Comprehensive mapping of **300** concrete technical capabilities across **Real-T
 
 ---
 
-## 5. Guardrailed LangGraph RAG (Skills 201–250)
+## 5. Guardrailed LangGraph RAG (Skills 201-250)
 
 | # | Capability | `voltflex-uk` File | Symbol / Function |
 |---:|---|---|---|
@@ -289,7 +289,7 @@ Comprehensive mapping of **300** concrete technical capabilities across **Real-T
 
 ---
 
-## 6. MLOps (Skills 251–300)
+## 6. MLOps (Skills 251-300)
 
 | # | Capability | `voltflex-uk` File | Symbol / Function |
 |---:|---|---|---|

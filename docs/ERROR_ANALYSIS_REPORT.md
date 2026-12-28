@@ -1,4 +1,4 @@
-# VoltFlex UK — Forecasting & RL Dispatch Error Analysis Report
+# VoltFlex UK - Forecasting & RL Dispatch Error Analysis Report
 
 **Generated:** 2026-11-25 10:40:39 UTC  
 **MLflow Run ID:** `0960ed66620f41288f3ada5c4c8994e3`  
@@ -46,7 +46,7 @@
 | Pre-Shield Raw Policy Violation Rate | 64.47% | Diagnostic | MONITORED |
 | RL Dispatch Net Cost (GBP) | £11.44 | Baseline £53.47 | Saved £42.03 |
 | RL Dispatch Net Carbon (kgCO2) | 5.77 kg | Baseline 27.91 kg | Saved 22.14 kg |
-| Final EV / Battery SOC | 95.0% / 30.7% | 10%–95% | PASS |
+| Final EV / Battery SOC | 95.0% / 30.7% | 10%-95% | PASS |
 
 ## 4. Key Findings & Mitigations
 

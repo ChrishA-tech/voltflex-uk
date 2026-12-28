@@ -17,25 +17,36 @@ Real-Time UK Grid Balancing, EV & Battery Dispatch Optimization, and NESO/Ofgem 
 
 **Question:** if every electric car charges when the grid is cleanest, does the street still have power?
 
-Each of 200 homes is an agent with a private arrival time, departure time and energy need, sharing one 300 kW feeder. Agents plan on the published carbon forecast and are scored on the measured value, both live from the [GB Carbon Intensity API](https://carbonintensity.org.uk/). The rules are fixed; no learning or language model is involved.
+Each of 200 homes is an agent with a private arrival time, departure time and energy need, sharing one 300 kW feeder. Agents plan on the grid's measured carbon curve from the **night before**, which is fully known at noon, and are scored on what was then measured. The data is live from the [GB Carbon Intensity API](https://carbonintensity.org.uk/). The rules are fixed; no learning or language model is involved.
 
-Live run retrieved 2026-12-27T16:24:34Z: 10 complete nights between 2026-12-13 and 2026-12-25, 5 groups of cars each, averages per night:
+Live run retrieved 2026-12-28T14:49:21Z: 34 nights between 2026-11-16 and 2026-12-26, 5 groups of cars each, averages per night. Intervals are 95% over nights.
 
-| Strategy | Planned CO2 (kg) | Measured CO2 (kg) | Saved | Feeder peak (kW, limit 300) | Overloaded half-hours per night |
-|---|---:|---:|---:|---:|---:|
-| Charge on arrival | 244.3 | 235.0 | 0.0% | 498 | 6.5 |
-| Selfish agents | 145.7 | 155.7 | 30.8% | 1266 | 4.5 |
-| **Coordinated agents** | 154.8 | 156.9 | 30.0% | 300 | 0.0 |
-| Coordinated, 10% refuse to take part | 154.8 | 157.1 | 29.9% | 300 | 0.0 |
-| Coordinated, 30% refuse to take part | 153.9 | 156.5 | 30.2% | 401 | 1.4 |
-| Central planner | 154.2 | 158.6 | 29.2% | 300 | 0.0 |
+| Strategy | Measured CO2 (kg) | Saved | Feeder peak (kW, limit 300) | Overloaded half-hours per night |
+|---|---:|---:|---:|---:|
+| Charge on arrival | 332.5 | 0.0% | 503 | 6.4 |
+| Selfish agents | 252.2 | 26.7% (19 to 35) | 1361 | 4.2 |
+| **Coordinated agents** | 256.5 | 25.5% (18 to 33) | 300 | 0.0 |
+| Coordinated, 10% refuse to take part | 256.6 | 25.5% (18 to 33) | 300 | 0.0 |
+| Coordinated, 30% refuse to take part | 255.8 | 25.7% (18 to 33) | 418 | 1.7 |
+| Central planner | 256.7 | 25.4% (18 to 33) | 300 | 0.0 |
 
-- **Acting alone saves carbon and overloads the feeder.** Selfish agents all pick the same clean hours, so the peak is over four times the limit.
-- **Taking turns fixes it.** Each car replans seeing only the room left in each half-hour. Nobody shares arrival, departure or energy need. The plans settle in 2 rounds and come within 0.4% of a planner that knows everything.
+- **Acting alone saves carbon and overloads the feeder.** Selfish agents all pick the same hours, so the peak is over four times the limit.
+- **Taking turns fixes it.** Each car replans seeing only the room left in each half-hour. Nobody shares arrival, departure or energy need. The plans settle in 2 rounds and match a planner that knows everything to within 1%.
 - **It tolerates some refusals.** The limit holds when 10% of cars ignore the scheme and breaks at 30%.
-- **Forecast error matters more than the method.** The forecast is off by 18.2 g/kWh on average. That is why the central planner, best on the forecast, is not best on measured carbon. The worst single run saved only 6.5%.
+- **Some nights go wrong.** When the weather changes, yesterday is a poor guide. The worst single run produced 19.5% **more** CO2 than charging on arrival.
 
-Limits: the cars and the feeder are simulated, every agent sees the same forecast, and 3 nights with gaps in the feed were dropped. Every car's need is met in all strategies.
+### Correction, 28 Dec 2026: the forecast was not known in advance
+
+The first version planned on the API's stored forecast and reported 30.0% over 10 nights. The API [overwrites old forecasts](https://github.com/nmpowell/carbon-intensity-forecast-tracking) with later revisions, so that forecast can contain information nobody had when the cars plugged in. The table above uses only what was known at noon.
+
+| Planning signal | Known in advance? | Average error (g/kWh) | Coordinated agents save |
+|---|---|---:|---:|
+| Night before | Yes | 33.9 | 25.5% |
+| Stored forecast | No | 11.0 | 25.1% |
+
+On these nights the two give the same average saving, though the stored forecast has far fewer bad nights (worst run -1.0%). From 28 December a [daily workflow](.github/workflows/save-forecast.yml) saves each forecast before the evening it covers. Once five nights are saved, the simulation reports them as a third signal.
+
+Limits: the cars and the feeder are simulated, every agent sees the same signal, and 8 nights with gaps were dropped. Every car's need is met in all strategies.
 
 ```bash
 python -m src.agents.charging_market --out charging-market.json   # needs only numpy and scipy

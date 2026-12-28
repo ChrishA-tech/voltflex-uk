@@ -1,84 +1,239 @@
 {
-  "source": "https://api.carbonintensity.org.uk/intensity/2026-12-13T12:00Z/2026-12-26T12:00Z",
-  "retrieved_at": "2026-12-27T16:24:34Z",
+  "sources": [
+    "https://api.carbonintensity.org.uk/intensity/2026-11-15T12:00Z/2026-11-28T12:00Z",
+    "https://api.carbonintensity.org.uk/intensity/2026-11-28T12:00Z/2026-12-11T12:00Z",
+    "https://api.carbonintensity.org.uk/intensity/2026-12-11T12:00Z/2026-12-24T12:00Z",
+    "https://api.carbonintensity.org.uk/intensity/2026-12-24T12:00Z/2026-12-27T12:00Z"
+  ],
+  "retrieved_at": "2026-12-28T14:49:21Z",
   "nights": [
-    "2026-12-13",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-28",
+    "2026-11-29",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-06",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
     "2026-12-14",
     "2026-12-15",
     "2026-12-16",
     "2026-12-17",
     "2026-12-18",
-    "2026-12-22",
     "2026-12-23",
     "2026-12-24",
-    "2026-12-25"
+    "2026-12-25",
+    "2026-12-26"
   ],
-  "incomplete_nights_dropped": 3,
-  "forecast_error_g_per_kwh": 18.2,
+  "nights_dropped": {
+    "gaps in the feed": 5,
+    "night before missing": 3
+  },
+  "nights_with_an_issued_forecast": 0,
   "cars": 200,
   "feeder_kw": 300.0,
-  "runs": 50,
-  "mean_rounds_to_settle": 2.0,
-  "strategies": {
-    "charge on arrival": {
-      "planned_kg_co2": 244.28,
-      "kg_co2": 235.0,
-      "g_co2_per_kwh": 118.11,
-      "peak_kw": 498.49,
-      "overloaded_half_hours": 6.48,
-      "unmet_percent": 0.0,
-      "co2_saved_percent": 0.0,
-      "co2_saved_worst_run_percent": 0.0
+  "headline_signal": "previous night",
+  "by_signal": {
+    "previous night": {
+      "nights": 34,
+      "error_g_per_kwh": 33.9,
+      "runs": 170,
+      "mean_rounds_to_settle": 2.0,
+      "strategies": {
+        "charge on arrival": {
+          "planned_kg_co2": 335.38,
+          "kg_co2": 332.46,
+          "g_co2_per_kwh": 166.42,
+          "peak_kw": 503.05,
+          "overloaded_half_hours": 6.36,
+          "unmet_percent": 0.0,
+          "co2_saved_percent": 0.0,
+          "co2_saved_95ci_over_nights": [
+            0.0,
+            0.0
+          ],
+          "co2_saved_worst_run_percent": 0.0
+        },
+        "selfish agents": {
+          "planned_kg_co2": 254.15,
+          "kg_co2": 252.22,
+          "g_co2_per_kwh": 126.19,
+          "peak_kw": 1361.26,
+          "overloaded_half_hours": 4.18,
+          "unmet_percent": 0.0,
+          "co2_saved_percent": 26.7,
+          "co2_saved_95ci_over_nights": [
+            18.7,
+            35.0
+          ],
+          "co2_saved_worst_run_percent": -29.6
+        },
+        "coordinated agents": {
+          "planned_kg_co2": 261.28,
+          "kg_co2": 256.53,
+          "g_co2_per_kwh": 128.36,
+          "peak_kw": 300.0,
+          "overloaded_half_hours": 0.0,
+          "unmet_percent": 0.0,
+          "co2_saved_percent": 25.5,
+          "co2_saved_95ci_over_nights": [
+            18.3,
+            33.0
+          ],
+          "co2_saved_worst_run_percent": -19.5
+        },
+        "central planner": {
+          "planned_kg_co2": 261.29,
+          "kg_co2": 256.67,
+          "g_co2_per_kwh": 128.44,
+          "peak_kw": 300.0,
+          "overloaded_half_hours": 0.0,
+          "unmet_percent": 0.0,
+          "co2_saved_percent": 25.4,
+          "co2_saved_95ci_over_nights": [
+            18.2,
+            33.1
+          ],
+          "co2_saved_worst_run_percent": -25.2
+        },
+        "coordinated, 10% refuse": {
+          "planned_kg_co2": 261.34,
+          "kg_co2": 256.57,
+          "g_co2_per_kwh": 128.38,
+          "peak_kw": 300.0,
+          "overloaded_half_hours": 0.0,
+          "unmet_percent": 0.0,
+          "co2_saved_percent": 25.5,
+          "co2_saved_95ci_over_nights": [
+            18.3,
+            33.0
+          ],
+          "co2_saved_worst_run_percent": -20.4
+        },
+        "coordinated, 30% refuse": {
+          "planned_kg_co2": 260.3,
+          "kg_co2": 255.82,
+          "g_co2_per_kwh": 128.01,
+          "peak_kw": 418.03,
+          "overloaded_half_hours": 1.73,
+          "unmet_percent": 0.0,
+          "co2_saved_percent": 25.7,
+          "co2_saved_95ci_over_nights": [
+            18.4,
+            33.3
+          ],
+          "co2_saved_worst_run_percent": -20.7
+        }
+      }
     },
-    "selfish agents": {
-      "planned_kg_co2": 145.68,
-      "kg_co2": 155.71,
-      "g_co2_per_kwh": 78.15,
-      "peak_kw": 1265.88,
-      "overloaded_half_hours": 4.46,
-      "unmet_percent": 0.0,
-      "co2_saved_percent": 30.8,
-      "co2_saved_worst_run_percent": 0.3
-    },
-    "coordinated agents": {
-      "planned_kg_co2": 154.84,
-      "kg_co2": 156.92,
-      "g_co2_per_kwh": 78.78,
-      "peak_kw": 300.0,
-      "overloaded_half_hours": 0.0,
-      "unmet_percent": 0.0,
-      "co2_saved_percent": 30.0,
-      "co2_saved_worst_run_percent": 6.5
-    },
-    "central planner": {
-      "planned_kg_co2": 154.24,
-      "kg_co2": 158.58,
-      "g_co2_per_kwh": 79.6,
-      "peak_kw": 300.0,
-      "overloaded_half_hours": 0.0,
-      "unmet_percent": 0.0,
-      "co2_saved_percent": 29.2,
-      "co2_saved_worst_run_percent": 3.2
-    },
-    "coordinated, 10% refuse": {
-      "planned_kg_co2": 154.8,
-      "kg_co2": 157.08,
-      "g_co2_per_kwh": 78.86,
-      "peak_kw": 300.0,
-      "overloaded_half_hours": 0.0,
-      "unmet_percent": 0.0,
-      "co2_saved_percent": 29.9,
-      "co2_saved_worst_run_percent": 6.3
-    },
-    "coordinated, 30% refuse": {
-      "planned_kg_co2": 153.86,
-      "kg_co2": 156.47,
-      "g_co2_per_kwh": 78.56,
-      "peak_kw": 401.24,
-      "overloaded_half_hours": 1.42,
-      "unmet_percent": 0.0,
-      "co2_saved_percent": 30.2,
-      "co2_saved_worst_run_percent": 6.5
+    "stored forecast": {
+      "nights": 34,
+      "error_g_per_kwh": 11.0,
+      "runs": 170,
+      "mean_rounds_to_settle": 2.0,
+      "strategies": {
+        "charge on arrival": {
+          "planned_kg_co2": 335.38,
+          "kg_co2": 332.46,
+          "g_co2_per_kwh": 166.42,
+          "peak_kw": 503.05,
+          "overloaded_half_hours": 6.36,
+          "unmet_percent": 0.0,
+          "co2_saved_percent": 0.0,
+          "co2_saved_95ci_over_nights": [
+            0.0,
+            0.0
+          ],
+          "co2_saved_worst_run_percent": 0.0
+        },
+        "selfish agents": {
+          "planned_kg_co2": 232.86,
+          "kg_co2": 249.64,
+          "g_co2_per_kwh": 124.84,
+          "peak_kw": 1344.55,
+          "overloaded_half_hours": 4.24,
+          "unmet_percent": 0.0,
+          "co2_saved_percent": 26.7,
+          "co2_saved_95ci_over_nights": [
+            20.0,
+            33.7
+          ],
+          "co2_saved_worst_run_percent": -1.6
+        },
+        "coordinated agents": {
+          "planned_kg_co2": 245.08,
+          "kg_co2": 254.28,
+          "g_co2_per_kwh": 127.17,
+          "peak_kw": 300.0,
+          "overloaded_half_hours": 0.0,
+          "unmet_percent": 0.0,
+          "co2_saved_percent": 25.1,
+          "co2_saved_95ci_over_nights": [
+            18.8,
+            31.6
+          ],
+          "co2_saved_worst_run_percent": -1.0
+        },
+        "central planner": {
+          "planned_kg_co2": 244.41,
+          "kg_co2": 254.39,
+          "g_co2_per_kwh": 127.22,
+          "peak_kw": 300.0,
+          "overloaded_half_hours": 0.0,
+          "unmet_percent": 0.0,
+          "co2_saved_percent": 25.0,
+          "co2_saved_95ci_over_nights": [
+            18.7,
+            31.6
+          ],
+          "co2_saved_worst_run_percent": -0.9
+        },
+        "coordinated, 10% refuse": {
+          "planned_kg_co2": 245.08,
+          "kg_co2": 254.26,
+          "g_co2_per_kwh": 127.16,
+          "peak_kw": 300.0,
+          "overloaded_half_hours": 0.0,
+          "unmet_percent": 0.0,
+          "co2_saved_percent": 25.1,
+          "co2_saved_95ci_over_nights": [
+            18.8,
+            31.7
+          ],
+          "co2_saved_worst_run_percent": -1.0
+        },
+        "coordinated, 30% refuse": {
+          "planned_kg_co2": 243.69,
+          "kg_co2": 253.44,
+          "g_co2_per_kwh": 126.75,
+          "peak_kw": 415.02,
+          "overloaded_half_hours": 1.64,
+          "unmet_percent": 0.0,
+          "co2_saved_percent": 25.4,
+          "co2_saved_95ci_over_nights": [
+            19.1,
+            32.0
+          ],
+          "co2_saved_worst_run_percent": -1.0
+        }
+      }
     }
   }
 }

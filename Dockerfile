@@ -22,6 +22,9 @@ RUN pip install --upgrade pip && \
 
 RUN mkdir -p data/raw data/processed data/quarantine mlruns
 
+# run without root
+RUN useradd --uid 10001 --create-home app && chown -R app /app
+USER 10001
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
